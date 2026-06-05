@@ -122,11 +122,4 @@ class ArchInfo(object):
         For a source architecture return the matching target architecture
         Example: translate_arch("ppc64le" "docker", "udocker")
         """
-        try:
-            for arch_dict in self._arch_list:
-                for arch_expression in arch_dict[source_type]:
-                    if arch_expression == source_arch:
-                        return arch_dict[target_type]
-        except (KeyError, ValueError, TypeError, AttributeError):
-            pass
-        return []
+        pass

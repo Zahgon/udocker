@@ -298,6 +298,4 @@ class Config(object):
         Load configuration for a container
         Values should be in the form x = y
         """
-        ignore_keys = ["topdir", "homedir", "reposdir", "layersdir",
-                       "containersdir", "location", ]
-        self._file_override(user_cfile, ignore_keys)
+        pass

@@ -84,11 +84,7 @@ class Uenv(object):
 
     def appendif(self, envstr):
         """Add string with key=val to Uenv if key non-existent"""
-        (key, val) = get_pair(envstr)
-        if key and key not in self.env:
-            self.env[key] = val
-
-        return self
+        pass
 
     def extend(self, envlist):
         """Extend Uenv stored environment with list or dict of key=val"""
@@ -103,24 +99,11 @@ class Uenv(object):
 
     def extendif(self, envlist):
         """Extend Uenv environment with list of key=val if key non-existent"""
-        if isinstance(envlist, (list)):
-            for envstr in envlist:
-                self.appendif(envstr)
-        elif isinstance(envlist, (dict)):
-            for key in envlist.keys():
-                if key not in self.env:
-                    self.env[key] = envlist[key]
-
-        return self
+        pass
 
     def add(self, thisenv):
         """Extend Uenv environment with str or list with key=val"""
-        if isinstance(thisenv, (str)):
-            self.append(thisenv)
-        elif isinstance(thisenv, (list)):
-            self.extend(thisenv)
-
-        return self
+        pass
 
     def getenv(self, key):
         """Get variable by name"""
@@ -131,27 +114,19 @@ class Uenv(object):
 
     def setenv(self, key, val):
         """Set variable name"""
-        return self.append("%s=%s" % (key, val))
+        pass
 
     def unsetenv(self, key):
         """Delete variable by name"""
-        try:
-            del self.env[key]
-            return True
-        except KeyError:
-            return False
+        pass
 
     def list(self):
         """Get list with environment variables"""
-        env_list = []
-        for (key, val) in self.env.items():
-            env_list.append("%s=%s" % (key, val))
-
-        return env_list
+        pass
 
     def dict(self):
         """Get dict with environment"""
-        return self.env
+        pass
 
     def keys(self):
         """Get list of environment variable names"""

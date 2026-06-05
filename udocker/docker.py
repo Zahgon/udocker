@@ -36,29 +36,25 @@ class DockerIoAPI(object):
 
     def set_proxy(self, http_proxy):
         """Select a socks http proxy for API access and file download"""
-        self.curl.set_proxy(http_proxy)
+        pass
 
     def set_registry(self, registry_url):
         """Change docker registry url"""
-        self.registry_url = registry_url
+        pass
 
     def set_index(self, index_url):
         """Change docker index url"""
-        self.index_url = index_url
+        pass
 
     # ARCHNEW
     def is_repo_name(self, imagerepo):
         """Check if name matches authorized characters for a docker repo"""
-        if imagerepo and re.match("^[a-zA-Z0-9][a-zA-Z0-9-_./:]+$", imagerepo):
-            return True
-        return False
+        pass
 
     # ARCHNEW
     def is_layer_name(self, layername):
         """Check if name matches authorized characters for a docker layer"""
-        if layername and re.match("^[a-zA-Z0-9]+@[a-z0-9]+:[a-z0-9]+$", layername):
-            return True
-        return False
+        pass
 
     def _get_url(self, *args, **kwargs):
         """Encapsulates the call to GetURL.get() so that authentication
@@ -161,28 +157,11 @@ class DockerIoAPI(object):
 
     def is_v1(self):
         """Check if registry is of type v1"""
-        for prefix in ("/v1", "/v1/_ping"):
-            (hdr, dummy) = self._get_url(self.index_url + prefix)
-            try:
-                if ("200" in hdr.data["X-ND-HTTPSTATUS"] or
-                        "401" in hdr.data["X-ND-HTTPSTATUS"]):
-                    return True
-            except (KeyError, AttributeError, TypeError):
-                pass
-        return False
+        pass
 
     def has_search_v1(self, url=None):
         """Check if registry has search capabilities in v1"""
-        if url is None:
-            url = self.index_url
-        (hdr, dummy) = self._get_url(url + "/v1/search")
-        try:
-            if ("200" in hdr.data["X-ND-HTTPSTATUS"] or
-                    "401" in hdr.data["X-ND-HTTPSTATUS"]):
-                return True
-        except (KeyError, AttributeError, TypeError):
-            pass
-        return False
+        pass
 
     def get_v1_repo(self, imagerepo):
         """Get list of images in a repo from Docker Hub"""
@@ -227,13 +206,7 @@ class DockerIoAPI(object):
 
     def get_v1_image_tag(self, endpoint, imagerepo, tag):
         """Get list of tags in a repo from Docker Hub"""
-        url = endpoint + "/v1/repositories/" + imagerepo + "/tags/" + tag
-        Msg().out("Debug: tags url", url, l=Msg.DBG)
-        (hdr, buf) = self._get_url(url)
-        try:
-            return (hdr.data, json.loads(buf.getvalue()).decode())
-        except (IOError, OSError, AttributeError, ValueError, TypeError):
-            return (hdr.data, [])
+        pass
 
     def get_v1_image_ancestry(self, endpoint, image_id):
         """Get the ancestry which is an ordered list of layers"""
@@ -315,19 +288,11 @@ class DockerIoAPI(object):
 
     def get_v2_login_token(self, username, password):
         """Get a login token from username and password"""
-        if not (username and password):
-            return ""
-        try:
-            userpass = ("%s:%s" % (username, password)).encode("utf-8")
-            self.v2_auth_token = base64.b64encode(userpass).decode("ascii")
-        except (KeyError, AttributeError, TypeError, ValueError, NameError):
-            self.v2_auth_token = ""
-
-        return self.v2_auth_token
+        pass
 
     def set_v2_login_token(self, v2_auth_token):
         """Load previously created login token"""
-        self.v2_auth_token = v2_auth_token
+        pass
 
     def is_v2(self):
         """Check if registry is of type v2"""
@@ -342,32 +307,11 @@ class DockerIoAPI(object):
 
     def has_search_v2(self, url=None):
         """Check if registry has search capabilities in v2"""
-        if url is None:
-            url = self.registry_url
-        (hdr, dummy) = self._get_url(url + "/v2/search/repositories")
-        try:
-            if ("200" in hdr.data["X-ND-HTTPSTATUS"] or
-                    "401" in hdr.data["X-ND-HTTPSTATUS"]):
-                return True
-        except (KeyError, AttributeError, TypeError):
-            pass
-        return False
+        pass
 
     def get_v2_image_tags(self, imagerepo, tags_only=False):
         """Get list of tags in a repo from Docker Hub"""
-        url = self.registry_url + "/v2/" + imagerepo + "/tags/list"
-        Msg().out("Debug: tags url", url, l=Msg.DBG)
-        (dummy, buf) = self._get_url(url)
-        tags = []
-        try:
-            if tags_only:
-                for tag in json.loads(buf.getvalue().decode())["tags"]:
-                    tags.append(tag)
-                return tags
-
-            return json.loads(buf.getvalue().decode())
-        except (IOError, OSError, AttributeError, ValueError, TypeError):
-            return []
+        pass
 
     def _get_v2_digest_from_image_index(self, image_index, platform):
         """Get OCI or docker manifest from an image index"""
@@ -616,85 +560,27 @@ class DockerIoAPI(object):
 
     def get_manifest(self, imagerepo, tag, platform=""):
         """Get image manifest"""
-        Msg().out("Debug: get manifest imagerepo: %s tag: %s"
-                  % (imagerepo, tag), l=Msg.DBG)
-        (dummy, remoterepo) = self._parse_imagerepo(imagerepo)
-        if self.is_v2():
-            return self.get_v2_image_manifest(remoterepo, tag, platform)
-        return ({}, {})
+        pass
 
     def get_tags(self, imagerepo):
         """List tags from a v2 or v1 repositories"""
-        Msg().out("Debug: get tags", imagerepo, l=Msg.DBG)
-        (dummy, remoterepo) = self._parse_imagerepo(imagerepo)
-        if self.is_v2():
-            return self.get_v2_image_tags(remoterepo, True)  # try v2
-        return self.get_v1_image_tags(remoterepo, True)  # try v1
+        pass
 
     def search_init(self, pause):
         """Setup new search"""
-        self.search_pause = pause
-        self.search_page = 0
-        self.search_ended = False
+        pass
 
     def search_get_page_v1(self, expression, url):
         """Get search results from Docker Hub using v1 API"""
-        if expression:
-            url = url + "/v1/search?q=%s" % expression
-        else:
-            url = url + "/v1/search?"
-        url += "&page=%s" % str(self.search_page)
-        (dummy, buf) = self._get_url(url)
-        try:
-            repo_list = json.loads(buf.getvalue().decode())
-            if repo_list["page"] == repo_list["num_pages"]:
-                self.search_ended = True
-            return repo_list
-        except (IOError, OSError, AttributeError,
-                ValueError, TypeError):
-            self.search_ended = True
-            return []
+        pass
 
     def search_get_page_v2(self, expression, url, lines=22, official=None):
         """Search results from Docker Hub using v2 API"""
-        if not expression:
-            expression = '*'
-        if expression and official is None:
-            url = url + "/v2/search/repositories?query=%s" % (expression)
-        elif expression and official is True:
-            url = url + "/v2/search/repositories?query=%s&is_official=%s" % (expression, "true")
-        elif expression and official is False:
-            url = url + "/v2/search/repositories?query=%s&is_official=%s" % (expression, "false")
-        else:
-            return []
-        url += "&page_size=%d" % (lines)
-        if self.search_page != 1:
-            url += "&page=%d" % (self.search_page)
-        (dummy, buf) = self._get_url(url)
-        try:
-            repo_list = json.loads(buf.getvalue().decode())
-            if repo_list["count"] == self.search_page:
-                self.search_ended = True
-            return repo_list
-        except (IOError, OSError, AttributeError, KeyError,
-                ValueError, TypeError):
-            self.search_ended = True
-            return []
+        pass
 
     def search_get_page(self, expression, lines=22):
         """Get search results from Docker Hub"""
-        if self.search_ended:
-            return []
-        self.search_page += 1
-        if self.has_search_v2(self.index_url):
-            return self.search_get_page_v2(expression, self.index_url, lines)
-        if self.has_search_v1():
-            return self.search_get_page_v1(expression, self.index_url)
-        if self.has_search_v2(self.registry_url):
-            return self.search_get_page_v2(expression, self.registry_url, lines)
-        if self.has_search_v1(self.registry_url):
-            return self.search_get_page_v1(expression, self.registry_url)
-        return []
+        pass
 
 
 class DockerLocalFileAPI(CommonLocalFileApi):
@@ -856,75 +742,9 @@ class DockerLocalFileAPI(CommonLocalFileApi):
 
     def _save_image(self, imagerepo, tag, structure, tmp_imagedir):
         """Prepare structure with metadata for the image"""
-        self.localrepo.cd_imagerepo(imagerepo, tag)
-        (container_json, layer_files) = self.localrepo.get_image_attributes()
-        json_file = tmp_imagedir + "/container.json"
-        if (not container_json) or \
-           (not self.localrepo.save_json(json_file, container_json)):
-            return False
-        config_layer_file = str(ChkSUM().sha256(json_file)) + ".json"
-        FileUtil(json_file).rename(tmp_imagedir + '/' + config_layer_file)
-        manifest_item = {}
-        manifest_item["Config"] = config_layer_file
-        manifest_item["RepoTags"] = [imagerepo + ':' + tag, ]
-        manifest_item["Layers"] = []
-        if imagerepo not in structure["repositories"]:
-            structure["repositories"][imagerepo] = {}
-        parent_layer_id = ""
-        for layer_f in layer_files:
-            try:
-                layer_id = re.search(r"^(?:[^:]+:)?([a-z0-9]+)(?:\.layer)?$",
-                                     os.path.basename(layer_f)).group(1)
-            except AttributeError:
-                return False
-            if os.path.exists(tmp_imagedir + "/" + layer_id):
-                continue
-            FileUtil(tmp_imagedir + "/" + layer_id).mkdir()
-            if not FileUtil(layer_f).copyto(tmp_imagedir + "/"
-                                            + layer_id + "/layer.tar"):
-                return False
-            manifest_item["Layers"].append(layer_id + "/layer.tar")
-            json_string = self.create_container_meta(layer_id)
-            if parent_layer_id:
-                json_string["parent"] = parent_layer_id
-            else:
-                structure["repositories"][imagerepo][tag] = layer_id
-            parent_layer_id = layer_id
-            if not self.localrepo.save_json(tmp_imagedir + "/"
-                                            + layer_id + "/json", json_string):
-                return False
-            if not FileUtil(tmp_imagedir + "/" +
-                            layer_id + "/VERSION").putdata("1.0", 'w'):
-                return False
-        structure["manifest"].append(manifest_item)
-        return True
+        pass
 
     def save(self, imagetag_list, imagefile):
         """Save a set of image tags to a file similarly to docker save
         """
-        tmp_imagedir = FileUtil("save").mktmp()
-        try:
-            os.makedirs(tmp_imagedir)
-        except (IOError, OSError):
-            return False
-        structure = {}
-        structure["manifest"] = []
-        structure["repositories"] = {}
-        status = False
-        for (imagerepo, tag) in imagetag_list:
-            status = self._save_image(imagerepo, tag, structure, tmp_imagedir)
-            if not status:
-                Msg().err("Error: save image failed:", imagerepo + ':' + tag)
-                break
-        if status:
-            self.localrepo.save_json(tmp_imagedir + "/manifest.json",
-                                     structure["manifest"])
-            self.localrepo.save_json(tmp_imagedir + "/repositories",
-                                     structure["repositories"])
-            if not FileUtil(tmp_imagedir).tar(imagefile):
-                Msg().err("Error: save image failed in writing tar", imagefile)
-                status = False
-        else:
-            Msg().err("Error: no images specified")
-        FileUtil(tmp_imagedir).remove(recursive=True)
-        return status
+        pass

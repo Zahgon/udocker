@@ -95,16 +95,7 @@ class GetURL(object):
     # pylint: disable=protected-access
     def _select_implementation(self):
         """Select which implementation to use"""
-        if GetURLpyCurl().is_available() and not self._curl_exec:
-            self._geturl = GetURLpyCurl()
-            self.cache_support = True
-            Msg().out("Debug: using pycurl", l=Msg.DBG)
-        elif GetURLexeCurl().is_available():
-            self._geturl = GetURLexeCurl()
-            Msg().out("Debug: using curl executable", self._geturl._curl_exec, l=Msg.DBG)
-        else:
-            Msg().err("Error: need curl or pycurl to perform downloads")
-            raise NameError('need curl or pycurl')
+        pass
 
     def get_content_length(self, hdr):
         """Get content length from the http header"""
@@ -115,13 +106,11 @@ class GetURL(object):
 
     def set_insecure(self, bool_value=True):
         """Use insecure downloads no SSL verification"""
-        self.insecure = bool_value
-        self._geturl.insecure = bool_value
+        pass
 
     def set_proxy(self, http_proxy):
         """Specify a socks http proxy"""
-        self.http_proxy = http_proxy
-        self._geturl.http_proxy = http_proxy
+        pass
 
     def get(self, *args, **kwargs):
         """Get URL using selected implementation
@@ -134,10 +123,7 @@ class GetURL(object):
 
     def post(self, *args, **kwargs):
         """POST using selected implementation"""
-        if len(args) != 2:
-            raise TypeError('wrong number of arguments')
-        kwargs["post"] = args[1]
-        return self._geturl.get(args[0], **kwargs)
+        pass
 
     def get_status_code(self, status_line):
         """
@@ -169,7 +155,7 @@ class GetURLpyCurl(GetURL):
 
     def _select_implementation(self):
         """Override the parent class method"""
-        return
+        pass
 
     def _set_defaults(self, pyc, hdr):
         """Set options for pycurl"""
@@ -297,7 +283,7 @@ class GetURLexeCurl(GetURL):
 
     def _select_implementation(self):
         """Override the parent class method"""
-        return
+        pass
 
     def _set_defaults(self):
         """Set defaults for curl command line options"""

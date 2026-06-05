@@ -36,19 +36,7 @@ class OSInfo(ArchInfo):
 
     def is_binary_executable(self, filename):
         """Check if file is a binary executable"""
-        filename = self._root_dir + '/' + filename
-        if not FileUtil(filename).isexecutable():
-            return False
-        (sourcetype, filetype) = self.get_filetype(filename)
-        if sourcetype:
-            if ("ELF" in filetype and "rror" not in filetype):
-                return True
-        else:
-            elf_pattern = "\x7fELF".encode()
-            bin_head = FileUtil(filename).getdata('rb', 4)
-            if elf_pattern == bin_head[0:4]:
-                return True
-        return False
+        pass
 
     def arch_from_binaries(self, target="UDOCKER"):
         """Get OS architecture from binaries"""
@@ -111,11 +99,7 @@ class OSInfo(ArchInfo):
 
     def is_same_arch(self, other_root_dir="/", target="UDOCKER"):
         """Compare architectures for two system trees"""
-        this_arch = self.arch(target)
-        other_arch = OSInfo(other_root_dir).arch(target)
-        if not (this_arch and other_arch):
-            return None
-        return this_arch == other_arch
+        pass
 
     def _osdistribution(self):
         """Get guest operating system distribution"""

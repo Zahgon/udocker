@@ -18,10 +18,7 @@ class HostInfo(ArchInfo):
 
     def username(self):
         """Get username"""
-        try:
-            return pwd.getpwuid(self.uid).pw_name
-        except KeyError:
-            return ""
+        pass
 
     def arch(self, target="UDOCKER"):
         """Get the host system architecture"""
@@ -38,30 +35,13 @@ class HostInfo(ArchInfo):
 
     def oskernel(self):
         """Get operating system"""
-        try:
-            return platform.release()
-        except (NameError, AttributeError):
-            return "6.1.1"
+        pass
 
     def oskernel_isgreater(self, version):
         """Compare kernel version is greater or equal than ref_version
         version: list [int, int, int]
         """
-        match = re.search(r"([0-9.]+)", self.oskernel())
-        if match:
-            os_release = match.group(1)
-        else:
-            return True
-
-        for (idx, os_version) in enumerate(os_release.split('.')):
-            if idx >= len(version):
-                break
-            if int(os_version) > int(version[idx]):
-                return True
-            if int(os_version) < int(version[idx]):
-                return False
-
-        return True
+        pass
 
     def parse_platform(self, platform_in):
         """Convert a platform string or dict into (os, architecture, variant)"""
@@ -108,31 +88,12 @@ class HostInfo(ArchInfo):
 
     def is_same_platform(self, platform_in):
         """Compare some platform against the host platform"""
-        if self.parse_platform(platform_in) == self.platform(return_str=False):
-            return True
-        return False
+        pass
 
     def cmd_has_option(self, executable, search_option, arg=None):
         """Check if executable has a given cli option"""
-        if not executable:
-            return False
-        arg_list = []
-        if arg and is_genstr(arg):
-            arg_list = [arg]
-        elif isinstance(arg, list):
-            arg_list = arg
-        out = Uprocess().get_output([executable] + arg_list + ["--help"])
-        if out and search_option in re.split(r"[=|\*\[\]\n,; ]+", out):
-            return True
-        return False
+        pass
 
     def termsize(self):
         """Get guest operating system terminal size"""
-        try:
-            with open("/dev/tty") as tty:
-                cmd = ['stty', 'size']
-                lines, cols = Uprocess().check_output(cmd, stdin=tty).split()
-                return (int(lines), int(cols))
-        except (OSError, IOError):
-            pass
-        return (24, 80)
+        pass

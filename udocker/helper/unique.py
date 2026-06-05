@@ -50,7 +50,7 @@ class Unique(object):
 
     def layer_v1(self):
         """Get a random container layer name"""
-        return self._rnd(64)
+        pass
 
     def filename(self, filename):
         """Get a filename"""

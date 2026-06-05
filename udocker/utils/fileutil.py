@@ -61,21 +61,7 @@ class FileUtil(object):
 
     def umask(self, new_umask=None):
         """Set umask"""
-        if new_umask is not None:
-            try:
-                old_umask = os.umask(new_umask)
-            except (TypeError, ValueError):
-                return False
-
-            if FileUtil.orig_umask is None:
-                FileUtil.orig_umask = old_umask
-        else:
-            try:
-                os.umask(FileUtil.orig_umask)
-            except (TypeError, ValueError):
-                return False
-
-        return True
+        pass
 
     def mktmp(self):
         """Generate a temporary filename"""
@@ -140,22 +126,11 @@ class FileUtil(object):
 
     def chown(self, uid=0, gid=0, recursive=False):
         """Change ownership of file or directory"""
-        try:
-            if recursive:
-                for dir_path, dirs, files in os.walk(self.filename):
-                    for f_name in dirs + files:
-                        os.lchown(dir_path + '/' + f_name, uid, gid)
-            else:
-                os.lchown(self.filename, uid, gid)
-
-        except OSError:
-            return False
-
-        return True
+        pass
 
     def rchown(self, uid=0, gid=0):
         """Change ownership recursively recursively"""
-        return self.chown(uid, gid, recursive=True)
+        pass
 
     def _chmod(self, filename, filemode=0o600, dirmode=0o700, mask=0o755):
         """chmod file or directory"""
@@ -263,53 +238,15 @@ class FileUtil(object):
 
     def verify_tar(self):
         """Verify a tar file: tar tvf file.tar"""
-        if not os.path.isfile(self.filename):
-            return False
-        verbose = ''
-        if Msg.level >= Msg.VER:
-            verbose = 'v'
-
-        cmd = ["tar", "t" + verbose + "f", self.filename]
-        if Uprocess().call(cmd, stderr=Msg.chlderr, stdout=Msg.chlderr,
-                           close_fds=True):
-            return False
-
-        return True
+        pass
 
     def tar(self, tarfile, sourcedir=None):
         """Create a tar file for a given sourcedir"""
-        if sourcedir is None:
-            sourcedir = self.filename
-
-        verbose = ''
-        if Msg.level >= Msg.VER:
-            verbose = 'v'
-
-        cmd = ["tar", "-C", sourcedir, "-c" + verbose, "--one-file-system",
-               "-S", "--xattrs", "-f", tarfile, "."]
-        status = Uprocess().call(cmd, stderr=Msg.chlderr, close_fds=True)
-        if status:
-            Msg().err("Error: creating tar file:", tarfile)
-
-        return not status
+        pass
 
     def copydir(self, destdir, sourcedir=None):
         """Copy directories"""
-        if sourcedir is None:
-            sourcedir = self.filename
-
-        verbose = ''
-        if Msg.level >= Msg.VER:
-            verbose = 'v'
-
-        cmd_tarc = ["tar", "-C", sourcedir, "-c" + verbose,
-                    "--one-file-system", "-S", "--xattrs", "-f", "-", "."]
-        cmd_tarx = ["tar", "-C", destdir, "-x" + verbose, "-f", "-"]
-        status = Uprocess().pipe(cmd_tarc, cmd_tarx)
-        if not status:
-            Msg().err("Error: copying:", sourcedir, " to ", destdir, l=Msg.VER)
-
-        return status
+        pass
 
     def cleanup(self):
         """Delete all temporary files"""
@@ -319,17 +256,11 @@ class FileUtil(object):
 
     def isexecutable(self):
         """Check if execute bit is set"""
-        try:
-            return os.access(self.filename, os.X_OK)
-        except (IOError, OSError, TypeError):
-            return False
+        pass
 
     def iswriteable(self):
         """Check if execute bit is set"""
-        try:
-            return os.access(self.filename, os.W_OK)
-        except (IOError, OSError, TypeError):
-            return False
+        pass
 
     def isdir(self):
         """Is filename a directory"""
@@ -374,33 +305,15 @@ class FileUtil(object):
 
     def get1stline(self, mode="rb"):
         """Read file 1st line to a buffer"""
-        try:
-            filep = open(self.filename, mode)
-        except (IOError, OSError, TypeError):
-            return ""
-        buf = filep.readline().strip()
-        filep.close()
-        return buf
+        pass
 
     def putdata(self, buf, mode="wb"):
         """Write buffer to file"""
-        try:
-            with open(self.filename, mode) as filep:
-                filep.write(buf)
-            return buf
-        except (IOError, OSError, TypeError):
-            return ""
+        pass
 
     def getvalid_path(self):
         """Get the portion of a pathname that exists"""
-        f_path = self.filename
-        while f_path:
-            if os.path.exists(f_path):
-                return f_path
-
-            (f_path, dummy) = os.path.split(f_path)
-
-        return f_path
+        pass
 
     def _cont2host(self, pathname, container_root, volumes=""):
         """Auxiliary translate container path to host path"""
@@ -444,7 +357,7 @@ class FileUtil(object):
 
     def cont2host(self, container_path, volumes=""):
         """Translate container relative path to host path"""
-        return self._cont2host(container_path, self.orig_filename, volumes)
+        pass
 
     def _find_exec(self, path, rootdir="", volumes="", workdir="",
                    cont2host=False):
@@ -588,105 +501,23 @@ class FileUtil(object):
 
     def find_file_in_dir(self, image_list):
         """Find and return first file of list in dir"""
-        path_prefix = self.filename
-        for image in image_list:
-            image_path = path_prefix + "/" + image
-            if os.path.exists(image_path):
-                return image_path
-
-        return ""
+        pass
 
     def _link_change_apply(self, new_l_path, f_path, force):
         """Actually apply the link conversion"""
-        p_path = os.path.realpath(os.path.dirname(f_path))
-        if force and not os.access(p_path, os.W_OK):
-            os.chmod(p_path, stat.S_IMODE(os.stat(p_path).st_mode) | stat.S_IWUSR)
-            os.remove(f_path)
-            os.symlink(new_l_path, f_path)
-            os.chmod(p_path, stat.S_IMODE(os.stat(p_path).st_mode) & ~stat.S_IWUSR)
-        else:
-            os.remove(f_path)
-            os.symlink(new_l_path, f_path)
+        pass
 
     def _link_set(self, f_path, orig_path, root_path, force):
         """Conversion to container specific symbolic link"""
-        l_path = os.readlink(f_path)
-        if not l_path.startswith("/"):
-            return False
-
-        new_l_path = ""
-        regexp_id = "[a-z0-9]+-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+"
-        recomp = re.compile("(/.*/containers/" + regexp_id + "/ROOT)(/.*)")
-        if orig_path == "":
-            match = recomp.match(l_path)
-            if match:
-                orig_path = match.group(1)
-
-        if orig_path and l_path.startswith(orig_path) and orig_path != root_path:
-            new_l_path = l_path.replace(orig_path, root_path, 1)
-        elif not l_path.startswith(root_path):
-            new_l_path = root_path + l_path
-
-        if new_l_path:
-            self._link_change_apply(new_l_path, f_path, force)
-            return True
-
-        return False
+        pass
 
     def _link_restore(self, f_path, orig_path, root_path, force):
         """Conversion for host specific symbolic link"""
-        l_path = os.readlink(f_path)
-        new_l_path = ""
-        if not l_path.startswith("/"):
-            return False
-
-        regexp_id = "[a-z0-9]+-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+"
-        recomp = re.compile("(/.*/containers/" + regexp_id + "/ROOT)(/.*)")
-        if orig_path and l_path.startswith(orig_path):
-            new_l_path = l_path.replace(orig_path, "", 1)
-        elif l_path.startswith(root_path):
-            new_l_path = l_path.replace(root_path, "", 1)
-        elif orig_path == "":
-            match = recomp.match(l_path)
-            if match:
-                new_l_path = l_path.replace(match.group(1), "", 1)
-
-        if new_l_path:
-            self._link_change_apply(new_l_path, f_path, force)
-            return True
-
-        return False
+        pass
 
     def links_conv(self, force=False, to_container=True, orig_path=""):
         """ Convert absolute symbolic links to relative symbolic links"""
-        root_path = os.path.realpath(self.filename)
-        links = []
-        if not self._is_safe_prefix(root_path):
-            Msg().err("Error: links conversion outside of directory tree: ",
-                      root_path)
-
-            return None
-
-        for dir_path, dirs, files in os.walk(root_path):
-            for f_name in files + dirs:
-                try:
-                    f_path = dir_path + "/" + f_name
-                    if not os.path.islink(f_path):
-                        continue
-
-                    if os.lstat(f_path).st_uid != HostInfo.uid:
-                        continue
-
-                    if to_container:
-                        if self._link_set(f_path, orig_path, root_path, force):
-                            links.append(f_path)
-                    elif self._link_restore(f_path, orig_path, root_path, force):
-                        links.append(f_path)
-
-                except OSError:
-                    continue
-
-        return links
+        pass
 
     def match(self):
         """Find file with wildcard matching expression"""
@@ -704,23 +535,4 @@ class FileUtil(object):
 
     def match_recursive(self, filetype='FL'):
         """Recursively find file with wildcard matching expression"""
-        directory = os.path.dirname(self.filename)
-        matching_expression = os.path.basename(self.filename)
-        matching_files = []
-        if not os.path.isdir(directory):
-            return []
-
-        for dir_path, dirs, files in os.walk(directory):
-            f_list = []
-            if 'F' in filetype:
-                f_list += files
-            if 'D' in filetype:
-                f_list += dirs
-            for f_name in f_list:
-                f_path = dir_path + "/" + f_name
-                if os.path.islink(f_path) and 'L' not in filetype:
-                    continue
-                if re.match(matching_expression, f_name):
-                    matching_files.append(f_path)
-
-        return matching_files
+        pass

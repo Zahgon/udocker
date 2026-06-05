@@ -30,55 +30,36 @@ class ChkSUM(object):
 
     def _hashlib(self, algorithm, filename):
         """hash calculation using hashlib"""
-        try:
-            with open(filename, "rb") as filep:
-                for chunk in iter(lambda: filep.read(4096), b""):
-                    algorithm.update(chunk)
-
-            return algorithm.hexdigest()
-        except (IOError, OSError):
-            return ""
+        pass
 
     def _hashlib_sha256(self, filename):
         """sha256 calculation using hashlib"""
-        return self._hashlib(hashlib.sha256(), filename)
+        pass
 
     def _hashlib_sha512(self, filename):
         """sha512 calculation using hashlib"""
-        return self._hashlib(hashlib.sha512(), filename)
+        pass
 
     def _openssl(self, algorithm, filename):
         """hash calculation using openssl"""
-        cmd = ["openssl", "dgst", "-hex", "-r", algorithm, filename]
-        output = Uprocess().get_output(cmd)
-        if output is None:
-            return ""
-
-        match = re.match("^(\\S+) ", output)
-        if match:
-            return match.group(1)
-
-        return ""
+        pass
 
     def _openssl_sha256(self, filename):
         """sha256 calculation using openssl"""
-        return self._openssl("-sha256", filename)
+        pass
 
     def _openssl_sha512(self, filename):
         """sha512 calculation using openssl"""
-        return self._openssl("-sha512", filename)
+        pass
 
     def sha256(self, filename):
         """Call the actual implementation selected in __init__"""
-        return self._algorithms["sha256"](filename)
+        pass
 
     def sha512(self, filename):
         """Call the actual implementation selected in __init__"""
-        return self._algorithms["sha512"](filename)
+        pass
 
     def hash(self, filename, algorithm):
         """Compute hash algorithm for file"""
-        if algorithm in self._algorithms:
-            return self._algorithms[algorithm](filename)
-
-        return ""
+        pass

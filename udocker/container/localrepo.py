@@ -65,7 +65,7 @@ class LocalRepository(object):
 
     def setup(self, topdir=None):
         """change to a different localrepo"""
-        self.__init__(topdir)
+        pass
 
     def create_repo(self):
         """creates properties with pathnames for easy
@@ -105,63 +105,39 @@ class LocalRepository(object):
         """Verify if the provided object matches the format of a
         local container id.
         """
-        if not is_genstr(obj):
-            return False
-        match = re.match(
-            "^[a-z0-9]+-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$", obj)
-        if match:
-            return True
-        return False
+        pass
 
     def protect_container(self, container_id):
         """Protect a container directory against deletion"""
-        return self._protect(self.cd_container(container_id))
+        pass
 
     def unprotect_container(self, container_id):
         """Remove the protection against deletion"""
-        return self._unprotect(self.cd_container(container_id))
+        pass
 
     def isprotected_container(self, container_id):
         """See if a container directory is protected"""
-        return self._isprotected(self.cd_container(container_id))
+        pass
 
     def _protect(self, directory):
         """Set the protection mark in a container or image tag"""
-        try:
-            # touch create version file
-            open(directory + "/PROTECT", 'w').close()
-            return True
-        except (IOError, OSError):
-            return False
+        pass
 
     def _unprotect(self, directory):
         """Remove protection mark from container or image tag"""
-        return FileUtil(directory + "/PROTECT").remove()
+        pass
 
     def _isprotected(self, directory):
         """See if container or image tag are protected"""
-        return os.path.exists(directory + "/PROTECT")
+        pass
 
     def iswriteable_container(self, container_id):
         """See if a container root dir is writable by this user"""
-        container_root = self.cd_container(container_id) + "/ROOT"
-        if not os.path.exists(container_root):
-            return 2
-        if not FileUtil(container_root).isdir():
-            return 3
-        if FileUtil(container_root).iswriteable():
-            return 1
-        return 0
+        pass
 
     def get_size(self, container_id):
         """See if a container root dir is writable by this user"""
-        container_root = self.cd_container(container_id) + "/ROOT"
-        try:
-            size, dummy = Uprocess().get_output(["du", "-s", "-m", "-x",
-                                                 container_root]).split()
-            return int(size)
-        except (ValueError, NameError, AttributeError):
-            return -1
+        pass
 
     def get_containers_list(self, dir_only=True):
         """Get a list of all containers in the local repo
@@ -170,54 +146,15 @@ class LocalRepository(object):
                   if False  an extended listing containing further
                   container information
         """
-        containers_list = []
-        if not os.path.isdir(self.containersdir):
-            return []
-        for fname in os.listdir(self.containersdir):
-            container_dir = self.containersdir + '/' + fname
-            if os.path.isdir(container_dir):
-                try:
-                    filep = open(container_dir + "/imagerepo.name", 'r')
-                except (IOError, OSError):
-                    reponame = ""
-                else:
-                    reponame = filep.read()
-                    filep.close()
-                if dir_only:
-                    containers_list.append(container_dir)
-                elif not os.path.islink(container_dir):
-                    names = self.get_container_name(fname)
-                    if not names:
-                        names = ""
-                    containers_list.append((fname, reponame, str(names)))
-        return containers_list
+        pass
 
     def del_container(self, container_id, force=False):
         """Delete a container tree, the image layers are untouched"""
-        container_dir = self.cd_container(container_id)
-        if not container_dir:
-            return False
-
-        if container_dir in self.get_containers_list(True):
-            for name in self.get_container_name(container_id):
-                self.del_container_name(name)  # delete aliases links
-            if force:
-                FileUtil(container_dir).rchmod(stat.S_IWUSR | stat.S_IRUSR,
-                                               stat.S_IWUSR | stat.S_IRUSR |
-                                               stat.S_IXUSR)
-            if FileUtil(container_dir).remove(recursive=True):
-                self.cur_containerdir = ""
-                return True
-
-        return False
+        pass
 
     def cd_container(self, container_id):
         """Select a container directory for further operations"""
-        container_dir = self.containersdir + '/' + str(container_id)
-        if os.path.exists(container_dir):
-            if container_dir in self.get_containers_list(True):
-                return container_dir
-        return ""
+        pass
 
     def _symlink(self, existing_file, link_file):
         """Create relative symbolic links"""
@@ -233,71 +170,29 @@ class LocalRepository(object):
 
     def _name_is_valid(self, name):
         """Check name alias validity"""
-        invalid_chars = ("/", ".", " ", "[", "]")
-        if name and any(x in name for x in invalid_chars):
-            return False
-        return not len(name) > 2048
+        pass
 
     def set_container_name(self, container_id, name):
         """Associates a name to a container id The container can
         then be referenced either by its id or by its name.
         """
-        if self._name_is_valid(name):
-            container_dir = self.cd_container(container_id)
-            if container_dir:
-                linkname = os.path.realpath(self.containersdir + '/' + name)
-                if os.path.exists(linkname):
-                    return False
-                real_container_dir = os.path.realpath(container_dir)
-                return self._symlink(real_container_dir, linkname)
-        return False
+        pass
 
     def del_container_name(self, name):
         """Remove a name previously associated to a container"""
-        if self._name_is_valid(name):
-            linkname = self.containersdir + '/' + name
-            if os.path.islink(linkname):
-                return FileUtil(linkname).remove()
-        return False
+        pass
 
     def get_container_id(self, container_name):
         """From a container name obtain its container_id"""
-        if container_name:
-            pathname = self.containersdir + "/" + container_name
-            if os.path.islink(pathname):
-                return os.path.basename(os.readlink(pathname))
-            if os.path.isdir(pathname):
-                return container_name
-
-        return ""
+        pass
 
     def get_container_name(self, container_id):
         """From a container_id obtain its name(s)"""
-        if not os.path.isdir(self.containersdir):
-            return []
-        link_list = []
-        for fname in os.listdir(self.containersdir):
-            container = self.containersdir + "/" + fname
-            if os.path.islink(container):
-                real_container = os.readlink(container)
-                if os.path.basename(real_container) == container_id:
-                    link_list.append(fname)
-        return link_list
+        pass
 
     def setup_container(self, imagerepo, tag, container_id):
         """Create the directory structure for a container"""
-        container_dir = self.containersdir + "/" + str(container_id)
-        if os.path.exists(container_dir):
-            return ""
-        try:
-            os.makedirs(container_dir + "/ROOT")
-            out_imagerepo = open(container_dir + "/imagerepo.name", 'w')
-        except (IOError, OSError):
-            return None
-        out_imagerepo.write(imagerepo + ":" + tag)
-        out_imagerepo.close()
-        self.cur_containerdir = container_dir
-        return container_dir
+        pass
 
     def _is_tag(self, tag_dir):
         """Does this directory contain an image tag ?
@@ -314,15 +209,15 @@ class LocalRepository(object):
 
     def protect_imagerepo(self, imagerepo, tag):
         """Protect an image repo TAG against deletion"""
-        return self._protect(self.reposdir + "/" + imagerepo + "/" + tag)
+        pass
 
     def unprotect_imagerepo(self, imagerepo, tag):
         """Removes the deletion protection"""
-        return self._unprotect(self.reposdir + "/" + imagerepo + "/" + tag)
+        pass
 
     def isprotected_imagerepo(self, imagerepo, tag):
         """See if this image TAG is protected against deletion"""
-        return self._isprotected(self.reposdir + "/" + imagerepo + "/" + tag)
+        pass
 
     def cd_imagerepo(self, imagerepo, tag):
         """Select an image TAG for further operations"""
@@ -337,29 +232,7 @@ class LocalRepository(object):
 
     def tag(self, src_imagerepo, src_tag, new_imagerepo, new_tag):
         """Change the repository tag name"""
-        src_tag_dir = self.cd_imagerepo(src_imagerepo, src_tag)
-        if (not src_tag_dir) or self.cd_imagerepo(new_imagerepo, new_tag):
-            return None
-
-        if not (self.setup_imagerepo(new_imagerepo) is not None
-                and self.setup_tag(new_tag)):
-            return False
-
-        new_tag_dir = self.cd_imagerepo(new_imagerepo, new_tag)
-        if not new_tag_dir:
-            return False
-
-        for fname in os.listdir(src_tag_dir):
-            filename = src_tag_dir + "/" + fname
-            if os.path.islink(filename):
-                if not self.add_image_layer(os.path.realpath(filename)):
-                    return False
-            elif fname == "TAG":
-                continue
-            elif os.path.isfile(filename):
-                if not FileUtil(filename).copyto(new_tag_dir + "/" + fname):
-                    return False
-        return True
+        pass
 
     def _find(self, filename, in_dir):
         """is a specific layer filename referenced by another image TAG"""
@@ -413,32 +286,15 @@ class LocalRepository(object):
         """Get image tags from repository
         The tags identify actual usable containers
         """
-        tag_list = []
-        if FileUtil(tag_dir).isdir():
-            for fname in os.listdir(tag_dir):
-                f_path = tag_dir + '/' + fname
-                if self._is_tag(f_path):
-                    tag_list.append(
-                        (tag_dir.replace(self.reposdir + '/', ""), fname))
-                elif os.path.isdir(f_path):
-                    tag_list.extend(self._get_tags(f_path))
-        return tag_list
+        pass
 
     def get_imagerepos(self):
         """get all images repositories with tags"""
-        return self._get_tags(self.reposdir)
+        pass
 
     def get_layers(self, imagerepo, tag):
         """Get all layers for a given image image tag"""
-        layers_list = []
-        tag_dir = self.cd_imagerepo(imagerepo, tag)
-        if tag_dir:
-            for fname in os.listdir(tag_dir):
-                filename = tag_dir + "/" + fname
-                if os.path.islink(filename):
-                    size = FileUtil(filename).size()
-                    layers_list.append((filename, size))
-        return layers_list
+        pass
 
     def add_image_layer(self, filename, linkname=None):
         """Add a layer to an image TAG"""
@@ -520,92 +376,26 @@ class LocalRepository(object):
 
     def _get_image_attributes_v1(self, directory):
         """Get image attributes from image directory in v1 format"""
-        files = []
-        layer_list = self.load_json("ancestry")
-        if layer_list:
-            for layer_id in reversed(layer_list):
-                layer_file = directory + '/' + layer_id + ".layer"
-                if not os.path.exists(layer_file):
-                    return (None, None)
-                files.append(layer_file)
-            json_file_list = [directory + "/container.json",
-                              directory + '/' + layer_list[0] + ".json", ]
-            for json_file in json_file_list:
-                if os.path.exists(json_file):
-                    container_json = self.load_json(json_file)
-                    return (container_json, files)
-        return (None, None)
+        pass
 
     def _get_image_attributes_v2_s1(self, directory, manifest):
         """Get image attributes from image directory in v2 schema 1 format"""
-        files = []
-        for layer in reversed(manifest["fsLayers"]):
-            layer_file = directory + '/' + layer["blobSum"]
-            if not os.path.exists(layer_file):
-                return (None, None)
-            files.append(layer_file)
-        try:
-            json_string = manifest["history"][0]["v1Compatibility"].strip()
-            container_json = json.loads(json_string)
-        except (IOError, OSError, AttributeError, ValueError, TypeError,
-                IndexError, KeyError):
-            return (None, files)
-        return (container_json, files)
+        pass
 
     def _get_image_attributes_v2_s2(self, directory, manifest):
         """Get image attributes from image directory in v2 schema 2 format"""
-        files = []
-        for layer in manifest["layers"]:
-            layer_file = directory + '/' + layer["digest"]
-            if not os.path.exists(layer_file):
-                return (None, None)
-            files.append(layer_file)
-        try:
-            json_file = directory + '/' + manifest["config"]["digest"]
-            container_json = json.loads(FileUtil(json_file).getdata('r'))
-        except (IOError, OSError, AttributeError, ValueError, TypeError,
-                IndexError, KeyError):
-            return (None, files)
-        return (container_json, files)
+        pass
 
     def get_image_attributes(self):
         """Load attributes from image TAGs that have been previously
         selected via cd_imagerepo(). Supports images of type v1 and v2.
         Returns: (container JSON, list of layer files).
         """
-        directory = self.cur_tagdir
-        if os.path.exists(directory + "/v1"):   # if dockerhub API v1
-            return self._get_image_attributes_v1(directory)
-
-        if os.path.exists(directory + "/v2"):  # if dockerhub API v1
-            manifest = self.load_json("manifest")
-            if manifest and "fsLayers" in manifest:
-                return self._get_image_attributes_v2_s1(directory, manifest)
-            if manifest and "layers" in manifest:
-                return self._get_image_attributes_v2_s2(directory, manifest)
-
-        return (None, None)
+        pass
 
     def get_image_platform_fmt(self):
         """Get the image platform from the metadata"""
-        (manifest_json, dummy) = self.get_image_attributes()
-        if not manifest_json:
-            return "unknown/unknown"
-        try:
-            p_architecture = manifest_json["architecture"]
-        except KeyError:
-            p_architecture = "unknown"
-        try:
-            p_os = manifest_json["os"]
-        except KeyError:
-            p_os = "unknown"
-        try:
-            p_variant = manifest_json["variant"]
-        except KeyError:
-            p_variant = ""
-        if not p_variant:
-            return "%s/%s" % (p_os, p_architecture)
-        return "%s/%s/%s" % (p_os, p_architecture, p_variant)
+        pass
 
     def save_json(self, filename, data):
         """Save container json to a file in the image TAG directory
@@ -746,108 +536,24 @@ class LocalRepository(object):
 
     def _split_layer_id(self, layer_id):
         """Split layer_id (sha256:xxxxx)"""
-        if ':' in layer_id:
-            return layer_id.split(":", 1)
-
-        return ("", layer_id)
+        pass
 
     def _verify_layer_file(self, structure, layer_id):
         """Verify layer file in repository"""
-        (layer_algorithm, layer_hash) = self._split_layer_id(layer_id)
-        layer_f = structure["repolayers"][layer_id]["layer_f"]
-        if not (os.path.exists(layer_f) and
-                os.path.islink(layer_f)):
-            Msg().err("Error: layer data file symbolic link not found",
-                      layer_id)
-            return False
-        if not os.path.exists(self.cur_tagdir + '/' +
-                              os.readlink(layer_f)):
-            Msg().err("Error: layer data file not found")
-            return False
-        (dummy, filetype) = OSInfo('/').get_filetype(layer_f)
-        if "gzip" in filetype:
-            if not FileUtil(layer_f).verify_tar():
-                Msg().err("Error: layer tar verify failed:", layer_f)
-                return False
-        if layer_algorithm:
-            layer_f_chksum = ChkSUM().hash(layer_f, layer_algorithm)
-            if layer_f_chksum and layer_f_chksum != layer_hash:
-                Msg().err("Error: layer file chksum failed:", layer_f)
-                return False
-        return True
+        pass
 
     def _verify_image_v1(self, structure):
         """Verify the structure of a v1 image repository"""
-        Msg().out("Info: finding top layer id", l=Msg.INF)
-        top_layer_id = self._find_top_layer_id(structure)
-        if not top_layer_id:
-            Msg().err("Error: finding top layer id")
-            return False
-        layers_list = self._sorted_layers(structure, top_layer_id)
-        layer = iter(layers_list)
-        status = True
-        for ancestry_layer in structure["ancestry"]:
-            if sys.version_info[0] >= 3:
-                verify_layer = next(layer)
-            else:
-                verify_layer = layer.next()
-            if ancestry_layer != verify_layer:
-                Msg().err("Error: ancestry and layers do not match",
-                          ancestry_layer, verify_layer)
-                status = False
-                continue
-        return status
+        pass
 
     def _verify_image_v2_s1(self, structure):
         """Verify the structure of a v2 schema 1 image repository"""
-        status = True
-        for manifest_layer in structure["manifest"]["fsLayers"]:
-            if manifest_layer["blobSum"] not in structure["repolayers"]:
-                Msg().err("Error: layer in manifest does not exist",
-                          "in repo", manifest_layer["blobSum"])
-                status = False
-                continue
-        return status
+        pass
 
     def _verify_image_v2_s2(self, structure):
         """Verify the structure of a v2 schema 2 image repository"""
-        status = True
-        for manifest_layer in structure["manifest"]["layers"]:
-            if manifest_layer["digest"] not in structure["repolayers"]:
-                Msg().err("Error: layer in manifest does not exist",
-                          "in repo", manifest_layer["blobSum"])
-                status = False
-                continue
-        return status
+        pass
 
     def verify_image(self):
         """Verify the structure of an image repository"""
-        Msg().out("Info: loading structure", l=Msg.INF)
-        structure = self._load_structure(self.cur_tagdir)
-        if not structure:
-            Msg().err("Error: load of image tag structure failed")
-            return False
-        Msg().out("Info: verifying layers", l=Msg.INF)
-        status = True
-        if "ancestry" in structure and "has_json_f" in structure:
-            status = self._verify_image_v1(structure)
-        elif "manifest" in structure:
-            if not structure["manifest"]:
-                Msg().err("Error: manifest is empty")
-                status = False
-            elif "fsLayers" in structure["manifest"]:
-                status = self._verify_image_v2_s1(structure)
-            elif "layers" in structure["manifest"]:
-                status = self._verify_image_v2_s2(structure)
-        for layer_id in structure["repolayers"]:
-            if "layer_f" not in structure["repolayers"][layer_id]:
-                Msg().err("Error: layer file not found in structure",
-                          layer_id)
-                status = False
-                continue
-            layer_status = self._verify_layer_file(structure, layer_id)
-            if not layer_status:
-                status = False
-                continue
-            Msg().out("Info: layer ok:", layer_id, l=Msg.INF)
-        return status
+        pass

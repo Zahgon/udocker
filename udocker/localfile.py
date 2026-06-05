@@ -44,5 +44,4 @@ class LocalFileAPI(CommonLocalFileApi):
 
     def save(self, imagetag_list, imagefile):
         """Generic save of image tags to a file"""
-        return DockerLocalFileAPI(self.localrepo).save(
-            imagetag_list, imagefile)
+        pass
